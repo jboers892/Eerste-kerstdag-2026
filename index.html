@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eerste Kerstdag in Benthuizen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --groen: #123d2f;
+    --groen-donker: #0b2a20;
+    --rood: #a8231c;
+    --rood-licht: #c8372e;
+    --goud: #c9a227;
+    --creme: #fbf7ee;
+    --inkt: #2a2a2a;
+    --grijs: #6b6b6b;
+    --lijn: #e6dfcf;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Nunito", system-ui, sans-serif;
+    color: var(--inkt);
+    background: radial-gradient(ellipse at top, #1b5240 0%, var(--groen) 45%, var(--groen-donker) 100%) fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .sneeuw { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .vlok {
+    position: absolute; top: -10px; color: #fff; opacity: .7;
+    animation: val linear infinite;
+  }
+  @keyframes val { to { transform: translateY(105vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .vlok { display: none; } }
+
+  .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+
+  header { text-align: center; color: var(--creme); margin-bottom: 24px; }
+  .slinger { font-size: 28px; letter-spacing: 6px; }
+  h1 {
+    font-family: "Playfair Display", serif; font-size: clamp(2rem, 7vw, 3.2rem);
+    margin: 8px 0 4px; line-height: 1.1;
+  }
+  h1 em { color: var(--goud); font-style: italic; }
+  .datum { font-size: 1.05rem; opacity: .9; }
+  .aftellen {
+    display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(201,162,39,.18); border: 1px solid rgba(201,162,39,.5); color: #f3e3a6; font-weight: 600;
+  }
+
+  .intro {
+    background: var(--creme); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); line-height: 1.55;
+    border-top: 5px solid var(--rood);
+  }
+  .intro p { margin: 0 0 6px; }
+  .intro p:last-child { margin: 0; }
+
+  .status {
+    font-size: .85rem; color: var(--creme); opacity: .85; text-align: center; margin: 0 0 18px;
+  }
+  .status.demo {
+    background: #fff4d6; color: #6a4f00; opacity: 1; padding: 10px 14px; border-radius: 10px; text-align: left;
+  }
+  .stip { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5bd18b; margin-right: 6px; vertical-align: middle; }
+
+  .categorie {
+    background: var(--creme); border-radius: 14px; margin-bottom: 18px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .cat-kop {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 20px; background: linear-gradient(90deg, var(--rood), var(--rood-licht)); color: #fff;
+  }
+  .cat-kop h2 { font-family: "Playfair Display", serif; font-size: 1.35rem; margin: 0; }
+  .cat-kop .icoon { margin-right: 8px; }
+  .cat-telling { font-size: .85rem; opacity: .95; white-space: nowrap; }
+
+  ul.items { list-style: none; margin: 0; padding: 4px 0; }
+  .leeg { padding: 14px 20px; color: var(--grijs); font-style: italic; }
+  li.item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 20px; border-bottom: 1px dashed var(--lijn);
+  }
+  li.item:last-child { border-bottom: none; }
+  .item-tekst { flex: 1; min-width: 0; }
+  .gerecht { font-weight: 700; word-wrap: break-word; }
+  .meta { color: var(--grijs); font-size: .92rem; margin-top: 2px; }
+  .opm { color: var(--inkt); font-size: .9rem; margin-top: 4px; font-style: italic; }
+  .acties { display: flex; gap: 6px; flex-shrink: 0; }
+  .knop-klein {
+    border: 1px solid var(--lijn); background: #fff; border-radius: 8px; padding: 6px 9px;
+    font: inherit; font-size: .85rem; cursor: pointer; color: var(--inkt);
+  }
+  .knop-klein:hover { border-color: var(--grijs); }
+  .knop-klein.gevaar { color: var(--rood); }
+  .knop-klein.bevestig { background: var(--rood); color: #fff; border-color: var(--rood); }
+
+  .toevoegen {
+    display: block; width: calc(100% - 40px); margin: 8px 20px 16px; padding: 11px;
+    border: 2px dashed #cfc5ad; background: transparent; border-radius: 10px;
+    font: inherit; font-weight: 700; color: var(--groen); cursor: pointer;
+  }
+  .toevoegen:hover { background: #f3eddd; }
+
+  form.formulier { padding: 6px 20px 18px; display: grid; gap: 10px; }
+  form.formulier[hidden] { display: none; }
+  .rij { display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
+  label { font-size: .82rem; font-weight: 700; color: var(--grijs); display: block; margin-bottom: 4px; }
+  input {
+    width: 100%; padding: 10px 12px; border: 1px solid #d8cfba; border-radius: 9px;
+    font: inherit; font-size: 16px; background: #fff;
+  }
+  input:focus { outline: 2px solid var(--goud); border-color: var(--goud); }
+  .form-knoppen { display: flex; gap: 8px; justify-content: flex-end; }
+  .knop {
+    border: none; border-radius: 9px; padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .knop.primair { background: var(--groen); color: #fff; }
+  .knop.primair:hover { background: #1b5240; }
+  .knop.secundair { background: #ece5d3; color: var(--inkt); }
+
+  .totaal {
+    text-align: center; color: var(--creme); margin-top: 8px; font-size: .95rem; opacity: .9;
+  }
+  footer { text-align: center; color: var(--creme); opacity: .6; font-size: .8rem; margin-top: 28px; }
+
+  @media (max-width: 480px) {
+    .rij { grid-template-columns: 1fr 90px; }
+    li.item { flex-direction: column; gap: 8px; }
+    .acties { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="sneeuw" id="sneeuw" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <div class="slinger" aria-hidden="true">🎄 ⭐ 🎄</div>
+    <h1>Eerste Kerstdag<br><em>in Benthuizen</em></h1>
+    <div class="datum">Vrijdag 25 december 2026</div>
+    <div class="aftellen" id="aftellen"></div>
+  </header>
+
+  <div class="intro">
+    <p><strong>Hallo allemaal,</strong></p>
+    <p>Jullie kunnen hieronder aangeven wat jullie graag willen maken voor eerste kerstdag. Graag daarbij aangeven <strong>wie het gerecht maakt</strong> en <strong>voor hoeveel personen</strong> het is.</p>
+  </div>
+
+  <p class="status" id="status">Verbinden…</p>
+
+  <div id="categorieen"></div>
+
+  <p class="totaal" id="totaal"></p>
+  <footer>Wijzigingen zijn direct zichtbaar voor iedereen met deze link.</footer>
+</div>
+
+<script type="module">
+// ============================================================
+//  INSTELLINGEN: plak hier je eigen Firebase-config.
+//  Zolang deze leeg blijft, draait de pagina in demo-modus
+//  (alleen opgeslagen op je eigen apparaat).
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCeI45CCX54ZDwOPwk3b7cPhd6-cx-C8L8",
+  authDomain: "eerste-kerstdag-2026.firebaseapp.com",
+  // Controleer deze URL op de Realtime Database-pagina in de Firebase-console
+  databaseURL: "https://eerste-kerstdag-2026-default-rtdb.firebaseio.com",
+  projectId: "eerste-kerstdag-2026",
+  storageBucket: "eerste-kerstdag-2026.firebasestorage.app",
+  messagingSenderId: "1079457845944",
+  appId: "1:1079457845944:web:68b99153b1f1ad9ee9da4d"
+};
+
+// Verander dit elk jaar, dan begin je met een lege lijst.
+const LIJST = "kerst-2026";
+
+const CATEGORIEEN = [
+  { id: "koffie",  titel: "Voor bij de koffie", icoon: "☕" },
+  { id: "voor",    titel: "Voorgerechten",      icoon: "🥗" },
+  { id: "hoofd",   titel: "Hoofdgerechten",     icoon: "🍗" },
+  { id: "toetjes", titel: "Toetjes",            icoon: "🍰" }
+];
+
+// ---------- Opslag: Firebase (live) of lokaal (demo) ----------
+const statusEl = document.getElementById("status");
+let opslag;
+
+if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const db = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+  const app = initializeApp(firebaseConfig);
+  const database = db.getDatabase(app);
+  const pad = `lijsten/${LIJST}/items`;
+
+  opslag = {
+    luister(cb) {
+      db.onValue(db.ref(database, pad), snap => cb(snap.val() || {}),
+        err => { statusEl.textContent = "Kan de lijst niet laden: " + err.message; });
+      db.onValue(db.ref(database, ".info/connected"), snap => {
+        statusEl.innerHTML = snap.val()
+          ? '<span class="stip"></span>Live verbonden: wijzigingen van anderen verschijnen vanzelf'
+          : "Geen verbinding… even geduld";
+      });
+    },
+    toevoegen: item => db.push(db.ref(database, pad), { ...item, tijd: Date.now() }),
+    wijzigen: (id, item) => db.update(db.ref(database, `${pad}/${id}`), item),
+    verwijderen: id => db.remove(db.ref(database, `${pad}/${id}`))
+  };
+} else {
+  const sleutel = "kerstlijst-" + LIJST;
+  const lees = () => { try { return JSON.parse(localStorage.getItem(sleutel)) || {}; } catch { return {}; } };
+  const schrijf = d => { try { localStorage.setItem(sleutel, JSON.stringify(d)); } catch {} };
+  let luisteraar = () => {};
+  opslag = {
+    luister(cb) {
+      luisteraar = cb; cb(lees());
+      window.addEventListener("storage", e => { if (e.key === sleutel) cb(lees()); });
+    },
+    toevoegen(item) { const d = lees(); d["id" + Date.now()] = { ...item, tijd: Date.now() }; schrijf(d); luisteraar(d); },
+    wijzigen(id, item) { const d = lees(); d[id] = { ...d[id], ...item }; schrijf(d); luisteraar(d); },
+    verwijderen(id) { const d = lees(); delete d[id]; schrijf(d); luisteraar(d); }
+  };
+  statusEl.className = "status demo";
+  statusEl.innerHTML = "<strong>Demo-modus:</strong> nog geen Firebase gekoppeld, dus wat je invult staat alleen op dit apparaat. Vul bovenaan in de code de Firebase-config in om de lijst met de familie te delen.";
+}
+
+// ---------- Opbouw van de pagina ----------
+const container = document.getElementById("categorieen");
+const secties = {};
+
+function el(tag, props = {}, ...kinderen) {
+  const e = document.createElement(tag);
+  Object.assign(e, props);
+  kinderen.flat().forEach(k => e.append(k));
+  return e;
+}
+
+for (const cat of CATEGORIEEN) {
+  const telling = el("span", { className: "cat-telling" });
+  const lijst = el("ul", { className: "items" });
+
+  const inGerecht  = el("input", { type: "text", required: true, maxLength: 80, placeholder: "Bijv. zalmsalade" });
+  const inWie      = el("input", { type: "text", required: true, maxLength: 40, placeholder: "Bijv. Tante Ria" });
+  const inPersonen = el("input", { type: "number", required: true, min: 1, max: 100, inputMode: "numeric", placeholder: "Aantal" });
+  const inOpm      = el("input", { type: "text", maxLength: 120, placeholder: "Optioneel, bijv. glutenvrij of 'neem oven mee'" });
+  const knopOpslaan = el("button", { type: "submit", className: "knop primair", textContent: "Toevoegen" });
+  const knopAnnuleer = el("button", { type: "button", className: "knop secundair", textContent: "Annuleren" });
+
+  const form = el("form", { className: "formulier", hidden: true },
+    el("div", {}, el("label", { textContent: "Gerecht" }), inGerecht),
+    el("div", { className: "rij" },
+      el("div", {}, el("label", { textContent: "Wie maakt het?" }), inWie),
+      el("div", {}, el("label", { textContent: "Voor personen" }), inPersonen)
+    ),
+    el("div", {}, el("label", { textContent: "Opmerking" }), inOpm),
+    el("div", { className: "form-knoppen" }, knopAnnuleer, knopOpslaan)
+  );
+
+  const knopToevoegen = el("button", { type: "button", className: "toevoegen", textContent: "+ Gerecht toevoegen" });
+
+  const sectie = el("section", { className: "categorie" },
+    el("div", { className: "cat-kop" },
+      el("h2", {}, el("span", { className: "icoon", textContent: cat.icoon }), cat.titel),
+      telling
+    ),
+    lijst, knopToevoegen, form
+  );
+  container.append(sectie);
+
+  const s = { lijst, telling, form, knopToevoegen, inGerecht, inWie, inPersonen, inOpm, knopOpslaan, bewerkId: null };
+  secties[cat.id] = s;
+
+  // Onthoud de naam, zodat je die niet steeds opnieuw hoeft te typen
+  const onthoudenNaam = () => { try { return localStorage.getItem("kerst-naam") || ""; } catch { return ""; } };
+
+  s.open = (item = null, id = null) => {
+    s.bewerkId = id;
+    inGerecht.value = item?.gerecht || "";
+    inWie.value = item?.wie || onthoudenNaam();
+    inPersonen.value = item?.personen || "";
+    inOpm.value = item?.opmerking || "";
+    knopOpslaan.textContent = id ? "Opslaan" : "Toevoegen";
+    form.hidden = false; knopToevoegen.hidden = true;
+    inGerecht.focus();
+  };
+  s.sluit = () => { form.hidden = true; knopToevoegen.hidden = false; s.bewerkId = null; form.reset(); };
+
+  knopToevoegen.addEventListener("click", () => s.open());
+  knopAnnuleer.addEventListener("click", s.sluit);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const item = {
+      categorie: cat.id,
+      gerecht: inGerecht.value.trim(),
+      wie: inWie.value.trim(),
+      personen: Math.max(1, parseInt(inPersonen.value, 10) || 1),
+      opmerking: inOpm.value.trim()
+    };
+    if (!item.gerecht || !item.wie) return;
+    try { localStorage.setItem("kerst-naam", item.wie); } catch {}
+    knopOpslaan.disabled = true;
+    try {
+      if (s.bewerkId) await opslag.wijzigen(s.bewerkId, item);
+      else await opslag.toevoegen(item);
+      s.sluit();
+    } catch (err) {
+      statusEl.textContent = "Opslaan mislukt: " + err.message;
+    } finally { knopOpslaan.disabled = false; }
+  });
+}
+
+// ---------- Tekenen van de lijsten ----------
+function teken(data) {
+  const items = Object.entries(data).sort((a, b) => (a[1].tijd || 0) - (b[1].tijd || 0));
+  let totaalGerechten = 0;
+
+  for (const cat of CATEGORIEEN) {
+    const s = secties[cat.id];
+    const eigen = items.filter(([, it]) => it.categorie === cat.id);
+    s.lijst.replaceChildren();
+    totaalGerechten += eigen.length;
+
+    if (!eigen.length) {
+      s.lijst.append(el("li", { className: "leeg", textContent: "Nog niets aangemeld, wie durft?" }));
+    }
+    for (const [id, it] of eigen) {
+      const knopBewerk = el("button", { className: "knop-klein", textContent: "✏️ Wijzig", type: "button" });
+      const knopWeg = el("button", { className: "knop-klein gevaar", textContent: "🗑️", type: "button", title: "Verwijderen" });
+      knopBewerk.addEventListener("click", () => s.open(it, id));
+      let bevestigTimer;
+      knopWeg.addEventListener("click", () => {
+        if (knopWeg.classList.contains("bevestig")) { clearTimeout(bevestigTimer); opslag.verwijderen(id); return; }
+        knopWeg.classList.add("bevestig"); knopWeg.textContent = "Zeker?";
+        bevestigTimer = setTimeout(() => { knopWeg.classList.remove("bevestig"); knopWeg.textContent = "🗑️"; }, 3000);
+      });
+
+      const tekst = el("div", { className: "item-tekst" },
+        el("div", { className: "gerecht", textContent: it.gerecht }),
+        el("div", { className: "meta", textContent: `door ${it.wie} · voor ${it.personen} ${it.personen == 1 ? "persoon" : "personen"}` })
+      );
+      if (it.opmerking) tekst.append(el("div", { className: "opm", textContent: it.opmerking }));
+
+      s.lijst.append(el("li", { className: "item" }, tekst, el("div", { className: "acties" }, knopBewerk, knopWeg)));
+    }
+    s.telling.textContent = eigen.length === 1 ? "1 gerecht" : `${eigen.length} gerechten`;
+
+    // Als het item dat je aan het bewerken was door iemand anders is verwijderd
+    if (s.bewerkId && !data[s.bewerkId]) s.sluit();
+  }
+  document.getElementById("totaal").textContent =
+    totaalGerechten ? `In totaal ${totaalGerechten} ${totaalGerechten === 1 ? "gerecht" : "gerechten"} aangemeld 🎁` : "";
+}
+
+opslag.luister(teken);
+
+// ---------- Aftellen ----------
+(function () {
+  const nu = new Date();
+  const kerst = new Date(2026, 11, 25);
+  const vandaag = new Date(nu.getFullYear(), nu.getMonth(), nu.getDate());
+  const dagen = Math.round((kerst - vandaag) / 86400000);
+  const elA = document.getElementById("aftellen");
+  if (dagen > 1) elA.textContent = `Nog ${dagen} nachtjes slapen`;
+  else if (dagen === 1) elA.textContent = "Morgen is het zover!";
+  else if (dagen === 0) elA.textContent = "🎅 Vrolijk kerstfeest! 🎅";
+  else elA.hidden = true;
+})();
+
+// ---------- Sneeuw ----------
+(function () {
+  const doos = document.getElementById("sneeuw");
+  const tekens = ["❄", "❅", "❆", "•"];
+  for (let i = 0; i < 28; i++) {
+    const v = document.createElement("span");
+    v.className = "vlok";
+    v.textContent = tekens[i % tekens.length];
+    v.style.left = Math.random() * 100 + "vw";
+    v.style.fontSize = 8 + Math.random() * 14 + "px";
+    v.style.animationDuration = 8 + Math.random() * 12 + "s";
+    v.style.animationDelay = -Math.random() * 20 + "s";
+    v.style.opacity = .3 + Math.random() * .6;
+    doos.append(v);
+  }
+})();
+</script>
+</body>
+</html>
